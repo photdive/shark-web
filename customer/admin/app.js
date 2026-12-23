@@ -9,6 +9,7 @@
   var cur = CATS[0].k;
   var API = '../api.php';
   var mode = 'local';          // 'server' when api.php answers (HostGator), otherwise this browser only
+  var pulled = false;
   var DB = {}, serverUser = '', serverAuthed = false, serverSetup = false;
 
   /* ---------- helpers ---------- */
@@ -57,10 +58,10 @@
   }
   var store = {
     get: function (k) { return mode === 'server' ? (DB[k] || null) : lsGet(k); },
-    set: function (k, v) { if (mode === 'server') { DB[k] = v; push(); } else localStorage.setItem(k, JSON.stringify(v)); },
+    set: function (k, v) { if (mode === 'server') { DB[k] = v; push(); } else { localStorage.setItem(k, JSON.stringify(v)); SharkGH.publish(); } },
     replaceAll: function (obj) {
       if (mode === 'server') { DB = {}; KEYS.forEach(function (k) { if (obj[k]) DB[k] = obj[k]; }); push(); }
-      else KEYS.forEach(function (k) { if (obj[k]) localStorage.setItem(k, JSON.stringify(obj[k])); else localStorage.removeItem(k); });
+      else { KEYS.forEach(function (k) { if (obj[k]) localStorage.setItem(k, JSON.stringify(obj[k])); else localStorage.removeItem(k); }); SharkGH.publish(); }
     }
   };
 
@@ -399,9 +400,12 @@
         h('h2', { text: cat.ar + ' — ' + vis + ' منتج' }),
         h('button', { text: '+ منتج جديد', onclick: function () { openEditor(cat, null); } })),
       rows,
-      h('div', { class: 'note' }, mode === 'server' ? 'كل تعديل ينحفظ مباشرة على السيرفر ويظهر للزبائن فوراً. ما تحتاج ترفع أي ملف.' : 'التعديلات تنحفظ بهذا المتصفح. حتى يشوفها الزبائن اضغط «نشر للزبائن»، يتنزل ملف site-data.js، وتحطه مكان القديم داخل مجلد data بالموقع وترفعه.'),
+      h('div', { class: 'note' }, mode === 'server' ? 'كل تعديل ينحفظ مباشرة على السيرفر ويظهر للزبائن فوراً. ما تحتاج ترفع أي ملف.' : SharkGH.connected() ? 'النشر المباشر شغّال: كل تعديل يترفع تلقائياً ويظهر للزبائن خلال دقيقة أو دقيقتين.' : 'التعديلات تنحفظ بهذا المتصفح. حتى يشوفها الزبائن اضغط «نشر للزبائن»، يتنزل ملف site-data.js، وتحطه مكان القديم داخل مجلد data بالموقع وترفعه.'),
       h('div', { class: 'mrow', style: 'justify-content:flex-start' },
-        mode === 'server' ? null : h('button', { class: 'warn', text: 'نشر للزبائن', onclick: publish }),
+        mode === 'server' || SharkGH.connected() ? null : h('button', { class: 'warn', text: 'نشر للزبائن', onclick: publish }),
+        mode !== 'server' && SharkGH.available() ? (SharkGH.connected()
+          ? h('button', { class: 'ghost', text: 'إلغاء النشر المباشر', onclick: function () { if (confirm('إلغاء ربط GitHub من هذا المتصفح؟')) { SharkGH.disconnect(); render(); } } })
+          : h('button', { class: 'warn', text: 'تفعيل النشر المباشر', onclick: openConnect })) : null,
         h('button', { class: 'ghost', text: 'نسخة احتياطية', onclick: backup }),
         h('button', { class: 'ghost', text: 'استرجاع نسخة', onclick: importBackup }),
         h('button', { class: 'ghost', text: 'مسح الكل', onclick: resetAll })));
@@ -409,9 +413,44 @@
     app.appendChild(top); app.appendChild(main);
   }
 
+  /* ---------- live publishing on GitHub Pages ---------- */
+  function openConnect() {
+    var t = h('input', { type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'github_pat_…' });
+    var err = h('div', { class: 'err' });
+    function close() { ov.remove(); }
+    var go = h('button', { type: 'button', text: 'ربط', onclick: function () {
+      var tk = t.value.trim(); if (!tk) { err.textContent = 'الصق الرمز أولاً.'; return; }
+      go.disabled = true; err.textContent = '';
+      SharkGH.connect(tk, function () { return confirm('الموقع بيه بيانات منشورة، وهذا المتصفح بيه بيانات ثانية.\n\nموافق: أخذ المنشورة من الموقع.\nإلغاء: انشر بيانات هذا المتصفح.'); })
+        .then(function () { close(); toast('تم تفعيل النشر المباشر'); render(); }, function (e) {
+          go.disabled = false;
+          err.textContent = e.status === 401 || e.status === 403 || e.status === 404 ? 'الرمز غلط أو ما عنده صلاحية على المستودع.' : 'ما كدرت أوصل لـ GitHub.';
+        });
+    } });
+    var ov = h('div', { class: 'ov' }, h('div', { class: 'modal' },
+      h('h2', { text: 'تفعيل النشر المباشر' }),
+      h('div', { class: 'note' }, 'تحتاج رمز GitHub لمرة واحدة بهذا الجهاز: Fine-grained token، للمستودع shark-web فقط، وصلاحية Contents: Read and write.'),
+      h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener', text: 'إنشاء الرمز على GitHub' }),
+      h('label', {}, 'الرمز', t), err,
+      h('div', { class: 'mrow' }, h('button', { type: 'button', class: 'ghost', text: 'إلغاء', onclick: close }), go)));
+    document.body.appendChild(ov); t.focus();
+  }
+  SharkGH.onStatus(function (s) {
+    if (s === 'sending') toast('جاري النشر…');
+    else if (s === 'sent') toast('تم النشر — يظهر للزبائن خلال دقيقة أو دقيقتين');
+    else if (s === 'conflict') { alert('الموقع تغيّر من جهاز ثاني. راح أحمّل النسخة المنشورة، وعيد تعديلك الأخير.'); SharkGH.reload().then(render, function () { alert('ما كدرت أحمّل من GitHub.'); }); }
+    else if (s === 'token') alert('ما انتشر: الرمز منتهي أو ما عنده صلاحية. ألغِ النشر المباشر وفعّله برمز جديد. تعديلك محفوظ بهذا المتصفح.');
+    else alert('ما انتشر: ماكو اتصال. تعديلك محفوظ، وينرفع ويه أول تعديل جاي.');
+  });
+
   function render() {
     var ok = mode === 'server' ? serverAuthed : (sessionStorage.getItem(SESSION_KEY) === '1' && lsGet(USER_KEY));
-    if (ok) panel(); else authScreen();
+    if (!ok) { authScreen(); return; }
+    panel();
+    if (mode !== 'server' && SharkGH.connected() && !pulled) {
+      pulled = true;
+      SharkGH.pull().then(panel, function () { toast('ما كدرت أحمّل آخر نسخة من الموقع'); });
+    }
   }
   function enterServer() {
     api('load', { action: 'load' }).then(function (r) {

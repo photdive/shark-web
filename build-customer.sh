@@ -13,7 +13,7 @@ import sys
 f=sys.argv[1]
 s=open(f,encoding='utf-8').read()
 i=s.index('<script src="js/')
-s=s[:i]+'<script>window.SHARK_PUBLIC=true;</script>\n<script src="data/site-data.js"></script>\n'+s[i:]
+s=s[:i]+'<script>window.SHARK_PUBLIC=true;</script>\n<script>document.write(\'<script src="data/site-data.js\'+(location.protocol.indexOf("http")===0?"?t="+Date.now():"")+\'"><\\/script>\')</script>\n'+s[i:]
 open('customer/'+f,'w',encoding='utf-8').write(s)
 PY
 done
