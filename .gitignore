@@ -1,0 +1,10 @@
+.DS_Store
+# files created by the PHP server on HostGator (never commit these)
+customer/data/admin.php
+customer/data/attempts.json
+customer/data/site-data.json
+customer/data/*.tmp
+server/data/admin.php
+# private setup code
+server/config.php
+customer/config.php

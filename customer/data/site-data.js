@@ -1,0 +1,1 @@
+window.SHARK_DATA={};

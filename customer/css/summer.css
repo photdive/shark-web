@@ -1,0 +1,248 @@
+/* SHARK summer page styles */
+
+body {
+  margin: 0;
+  background: #FFFEFC;
+}
+
+a {
+  color: #14163A;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #DC5A34;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floaty {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+.in {
+  animation: up .9s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.d1 {
+  animation-delay: .15s;
+}
+
+.d2 {
+  animation-delay: .3s;
+}
+
+.d3 {
+  animation-delay: .45s;
+}
+
+.wv {
+  animation: wave 9s linear infinite;
+}
+
+.wv2 {
+  animation: wave 14s linear infinite;
+}
+
+.mq {
+  animation: wave 28s linear infinite;
+}
+
+.fl {
+  animation: floaty 5s ease-in-out infinite;
+}
+
+.card {
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+
+.card .ph {
+  transition: transform .6s;
+}
+
+.card:hover .ph {
+  transform: scale(1.06);
+}
+
+.sp {
+  transform-origin: 100px 70px;
+}
+
+.card:hover .sp {
+  animation: spin .8s linear infinite;
+}
+
+.row {
+  transition: background .3s;
+}
+
+.row:hover {
+  background: #F2F0EA;
+}
+
+@supports (animation-timeline: view()) {
+  .rv {
+    animation: up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+img {
+  max-width: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 12px;
+}
+
+@media (max-width:900px) {
+  #top {
+    padding-top: 56px!important;
+    padding-bottom: 190px!important;
+  }
+  #summer {
+    height: 1300px!important;
+  }
+}
+
+@media (max-width:600px) {
+  header {
+    padding: 14px 20px!important;
+    gap: 12px!important;
+  }
+  header img {
+    height: 40px!important;
+  }
+  header nav {
+    order: 3;
+    width: 100%;
+    gap: 8px 20px!important;
+    font-size: 14px!important;
+    justify-content: space-between;
+  }
+  header>div:last-child a:last-child {
+    padding: 10px 16px!important;
+    font-size: 14px!important;
+  }
+  #top {
+    padding: 36px 20px 170px!important;
+    min-height: 0!important;
+  }
+  #top>div {
+    gap: 20px!important;
+  }
+  #products, #cats {
+    padding-left: 20px!important;
+    padding-right: 20px!important;
+  }
+  #products {
+    padding-top: 72px!important;
+  }
+  #cats {
+    padding-top: 72px!important;
+    padding-bottom: 72px!important;
+  }
+  #contact {
+    padding-left: 16px!important;
+    padding-right: 16px!important;
+  }
+  #contact a[href^=tel] {
+    padding: 14px 18px!important;
+  }
+  #rScene {
+    padding: 20px!important;
+  }
+  #rScene>div:first-child {
+    gap: 20px!important;
+  }
+  #rCopy {
+    flex-basis: 100%!important;
+  }
+  #rCopy a {
+    min-width: 0!important;
+    flex: 1 1 140px;
+  }
+  footer {
+    padding: 36px 20px!important;
+  }
+  .card>div:first-child {
+    height: 280px!important;
+  }
+  #catList button {
+    padding: 20px 4px!important;
+  }
+  #catList button>span:last-child {
+    width: 40px!important;
+    height: 40px!important;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width:380px) {
+  header nav {
+    font-size: 13px!important;
+  }
+  #catList button>span:first-child {
+    display: none;
+  }
+}
+
+@media (max-height:560px) and (orientation:landscape) {
+  #summer {
+    height: 1100px!important;
+  }
+  #rCopy p:nth-of-type(2), #rCopy>div {
+    display: none!important;
+  }
+  #rCopy h2 {
+    font-size: clamp(28px,6vh,48px)!important;
+  }
+  #rStage>div {
+    width: min(220px,60vh)!important;
+  }
+}
+
+@media (min-width:1800px) {
+  header, section>div, footer {
+    max-width: 1480px!important;
+  }
+}
