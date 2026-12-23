@@ -135,6 +135,19 @@ if ($action === 'save') {
     out(['ok' => true, 'bytes' => strlen($enc)]);
 }
 
+if ($action === 'upload') {
+    if (!preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', (string)($body->image ?? ''), $m)) fail('Not a picture');
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) > 3 * 1024 * 1024) fail('Picture too large', 413);
+    $info = @getimagesizefromstring($bin);
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if (!$info || !isset($types[$info['mime']])) fail('Not a picture');
+    if (!is_dir($dir . '/img') && !mkdir($dir . '/img', 0755)) fail('Cannot create data/img', 500);
+    $name = substr(hash('sha256', $bin), 0, 24) . '.' . $types[$info['mime']];
+    if (!is_file("$dir/img/$name") && !atomicWrite("$dir/img/$name", $bin)) fail('Cannot write the picture', 500);
+    out(['ok' => true, 'path' => 'data/img/' . $name]);
+}
+
 if ($action === 'password') {
     $old = (string)($body->old ?? ''); $new = (string)($body->pass ?? '');
     if (!password_verify($old, $admin['h'])) fail('Current password is wrong', 403);

@@ -152,6 +152,22 @@
   }
 
   /* ---------- images ---------- */
+  /* With a server or GitHub connected, each picture is saved as its own file and only its path is kept. */
+  function storeImages(list, cb) {
+    var put = mode === 'server'
+      ? function (d) { return api('upload', { action: 'upload', image: d }).then(function (r) { if (!r.ok) throw new Error(r.error); return r.path; }); }
+      : (SharkGH.connected() ? SharkGH.upload : null);
+    if (!put) { cb(list); return; }
+    toast('جاري رفع الصور…');
+    var done = [];
+    list.reduce(function (p, d) { return p.then(function () { return put(d).then(function (path) { done.push(path); }); }); }, Promise.resolve())
+      .then(function () { toast('تم رفع الصور'); cb(done); },
+        function () { alert('ما انرفعت كل الصور. تأكد من الإنترنت والرمز وحاول مرة ثانية.'); if (done.length) cb(done); });
+  }
+  function imgSrc(v) {
+    if (v.indexOf('data/img/') !== 0) return v;
+    return (mode !== 'server' && SharkGH.imageUrl(v)) || '../' + v;
+  }
   function readImages(multi, cb) {
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = !!multi;
     f.onchange = function () {
@@ -164,9 +180,15 @@
           im.onload = function () {
             var m = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
             c.width = Math.round(im.width * m); c.height = Math.round(im.height * m);
-            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            out[i] = c.toDataURL('image/webp', .85);
-            if (--left === 0) cb(out);
+            var g = c.getContext('2d');
+            g.drawImage(im, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/webp', .82);
+            if (url.indexOf('data:image/webp') !== 0) {          // Safari cannot write WebP: use JPEG on white
+              g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+              url = c.toDataURL('image/jpeg', .82);
+            }
+            out[i] = url;
+            if (--left === 0) storeImages(out, cb);
           };
           im.src = fr.result;
         };
@@ -192,7 +214,7 @@
     var err = h('div', { class: 'err' });
     var mainBox = h('div', { class: 'pics' }), extraBox = h('div', { class: 'pics' });
     function pic(src, onDel) {
-      return h('div', { class: 'pic' }, h('img', { src: src, alt: '' }), h('button', { type: 'button', text: '×', onclick: onDel }));
+      return h('div', { class: 'pic' }, h('img', { src: imgSrc(src), alt: '' }), h('button', { type: 'button', text: '×', onclick: onDel }));
     }
     function draw() {
       mainBox.innerHTML = ''; extraBox.innerHTML = '';
@@ -377,7 +399,7 @@
     list.forEach(function (it) {
       var o = it.o, off = !!o.hidden;
       var th = h('div', { class: 'thumb' });
-      if (o.img) th.appendChild(h('img', { src: o.img, alt: '' })); else th.innerHTML = it.art || '';
+      if (o.img) th.appendChild(h('img', { src: imgSrc(o.img), alt: '' })); else th.innerHTML = it.art || '';
       var tags = h('span', {}, it.added ? h('span', { class: 'tag', text: 'مضاف' }) : null, off ? h('span', { class: 'tag', text: 'مخفي' }) : null);
       var acts = h('div', { class: 'acts' },
         h('button', { class: 'sm', text: 'تعديل', onclick: function () { openEditor(cat, it); } }),
