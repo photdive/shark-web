@@ -1,1 +1,1 @@
-window.SHARK_DATA={"sharkCat":{"i":{},"a":{"tvs":[]},"t":{}}};
+window.SHARK_DATA={"sharkCat":{"i":{},"a":{"tvs":[{"n":1798371744027,"name":{"ar":"منتج","en":"test"},"price":"125000","desc":{"ar":"منتج للتجربه","en":"test"},"specs":{"ar":"شاشه 4k\nدقه عاليه","en":""},"img":"data/img/edb8459df1bc1a45b59d3288.webp","imgs":["data/img/17d83a98e1dc6f9e07d36e3e.webp"]}]},"t":{}}};
