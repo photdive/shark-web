@@ -25,6 +25,12 @@ a:hover {
   }
 }
 
+@keyframes waveBg {
+  to {
+    background-position-x: -1440px;
+  }
+}
+
 @keyframes wave {
   to {
     transform: translateX(-50%);
@@ -60,11 +66,11 @@ a:hover {
 }
 
 .wv {
-  animation: wave 9s linear infinite;
+  animation: waveBg 9s linear infinite;
 }
 
 .wv2 {
-  animation: wave 14s linear infinite;
+  animation: waveBg 14s linear infinite;
 }
 
 .mq {
