@@ -242,7 +242,11 @@ section[id] {
 }
 
 @media (min-width:1800px) {
-  header, section>div, footer {
+  /* only the content columns: waves, stars, banner and full-screen scenes stay edge to edge */
+  header, section>div[style*="max-width: 1280px"], footer {
     max-width: 1480px!important;
+  }
+  #rScene {
+    padding-inline: max(32px, calc((100% - 1480px) / 2))!important;
   }
 }
