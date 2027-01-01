@@ -1,6 +1,7 @@
-/* Home page slider, in the empty space under the headline. Shows the photos added in /admin
-   (S.slides); with none added, the «مختارة» products that have a photo. */
+/* Home page slider, in the empty space under the headline. The photos added in /admin (S.slides)
+   come first, then «مختارة» products that have a photo fill it up to TOTAL slides. */
 (function () {
+  var TOTAL = 5;
   var host = document.querySelector('#top > div:not([aria-hidden])');
   var SH = window.SHARK;
   if (!host || !SH) return;
@@ -24,15 +25,16 @@
       var t = s.title || {};
       if (s.img) out.push({ img: s.img, title: (L === 'en' ? t.en || t.ar : t.ar || t.en) || '', href: safe(s.href) });
     });
-    if (out.length) return out;
+    var picked = [];
     SH.effective(S).forEach(function (c) {
       SH.itemsOf(S, c).forEach(function (it) {
         if (it.o.hidden || !it.o.img || !SH.isPicked(it, c.k)) return;
-        out.push({ img: it.o.img, title: SH.itemLabel(it, L), tag: SH.catName(c, L), product: true, n: it.o.n || 0,
+        picked.push({ img: it.o.img, title: SH.itemLabel(it, L), tag: SH.catName(c, L), product: true, n: it.o.n || 0,
           href: safe(it.o.href) || 'shark-product.html#' + c.k + '/' + it.key });
       });
     });
-    return out.sort(function (a, b) { return b.n - a.n; }).slice(0, 8);
+    picked.sort(function (a, b) { return b.n - a.n; });   /* newest products first */
+    return out.concat(picked.slice(0, Math.max(0, TOTAL - out.length)));
   }
 
   function slide(s) {

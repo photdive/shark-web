@@ -385,7 +385,7 @@
     var list = S.slides || [];
     var box = h('div', { class: 'slides' },
       h('div', { class: 'slhead' }, h('h2', { text: 'سلايدر الواجهة' }), h('button', { class: 'sm', text: '+ أضف صور', onclick: addSlides })));
-    if (!list.length) box.appendChild(h('p', { class: 'hint', text: 'ما مضافة صور، فالسلايدر يعرض منتجات «مختارة» اللي بيها صور. أفضل صورة تكون عريضة، مثلاً 1600×400.' }));
+    box.appendChild(h('p', { class: 'hint', text: 'السلايدر بيه 5 سلايدات: صورك أول، والباقي يتكمل من منتجات «مختارة» اللي بيها صور. إذا ضفت 5 صور أو أكثر تطلع صورك فقط. أفضل صورة تكون عريضة، مثلاً 1600×400.' }));
     list.forEach(function (s, i) {
       box.appendChild(h('div', { class: 'item' }, h('img', { class: 'slthumb', src: imgSrc(s.img), alt: '' }),
         h('div', { class: 'info' }, h('b', { text: (s.title && (s.title.ar || s.title.en)) || 'بدون عنوان' }), h('small', { text: s.href || '' })),
