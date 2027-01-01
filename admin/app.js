@@ -340,11 +340,25 @@
     r.sel = on;
     if (save(S)) { toast(on ? 'انضاف للمختارة' : 'انشال من المختارة'); render(); }
   }
+  /* ---------- summer / winter look of the public site ---------- */
+  function setTheme(name) {
+    var S = load();
+    if ((S.theme || 'winter') === name) return;
+    if (!confirm(name === 'summer' ? 'تحويل الموقع إلى ثيم الصيف؟' : 'تحويل الموقع إلى ثيم الشتاء؟')) return;
+    S.theme = name;
+    if (save(S)) { toast(name === 'summer' ? 'صار الموقع صيفي' : 'صار الموقع شتوي'); render(); }
+  }
+  function themeBox(S) {
+    var cur = S.theme === 'summer' ? 'summer' : 'winter';
+    function opt(name, text) { return h('button', { type: 'button', class: cur === name ? 'sm' : 'ghost sm', 'aria-pressed': cur === name ? 'true' : 'false', text: text, onclick: function () { setTheme(name); } }); }
+    return h('div', { class: 'theme' }, h('b', { text: 'ثيم الموقع' }), opt('winter', '❄ شتاء'), opt('summer', '☀ صيف'));
+  }
   /* ---------- winter section cards ---------- */
   function winterBox(S) {
-    var chosen = S.winter || [];
+    var hot = S.theme === 'summer', key = hot ? 'summer' : 'winter', defaults = hot ? SH.SUMMER : SH.WINTER;
+    var chosen = S[key] || [];
     function select(i) {
-      var ref = typeof chosen[i] === 'string' ? chosen[i] : SH.WINTER[i], found = ref === '';
+      var ref = typeof chosen[i] === 'string' ? chosen[i] : defaults[i], found = ref === '';
       var sel = h('select', {}, h('option', { value: '', text: '— بدون بطاقة —' }));
       SH.effective(S).forEach(function (c) {
         var list = itemsOf(S, c).filter(function (it) { return !it.o.hidden && (c.k !== 'home' || it.added); });
@@ -359,16 +373,16 @@
       });
       if (!found) sel.value = '';
       sel.addEventListener('change', function () {
-        var now = load(), w = now.winter = now.winter || [];
-        for (var k = 0; k < SH.WINTER.length; k++) if (typeof w[k] !== 'string') w[k] = SH.WINTER[k];
+        var now = load(), w = now[key] = now[key] || [];
+        for (var k = 0; k < defaults.length; k++) if (typeof w[k] !== 'string') w[k] = defaults[k];
         w[i] = sel.value;
         if (save(now)) { toast('تم تغيير البطاقة'); render(); }
       });
       return h('label', {}, i === 0 ? 'البطاقة الأولى (اليمين)' : 'البطاقة الثانية', sel,
         found ? null : h('small', { class: 'err', text: 'المنتج القديم محذوف، فالبطاقة ما تطلع. اختار غيره.' }));
     }
-    return h('div', { class: 'slides' }, h('div', { class: 'slhead' }, h('h2', { text: 'بطاقات قسم الشتاء' })),
-      h('p', { class: 'hint', text: 'المنتجين اللي يطلعون تحت «شتاء بغداد. احنا جاهزين.» بالصفحة الرئيسية.' }),
+    return h('div', { class: 'slides' }, h('div', { class: 'slhead' }, h('h2', { text: hot ? 'بطاقات قسم الصيف' : 'بطاقات قسم الشتاء' })),
+      h('p', { class: 'hint', text: 'المنتجين اللي يطلعون تحت «' + (hot ? 'صيف' : 'شتاء') + ' بغداد. احنا جاهزين.» بالصفحة الرئيسية.' }),
       h('div', { class: 'two' }, select(0), select(1)));
   }
   /* ---------- home page slider ---------- */
@@ -573,7 +587,7 @@
         h('button', { text: 'كلمة السر', onclick: changePass }),
         h('button', { text: 'خروج', onclick: function () { if (mode === 'server') { api('logout', { action: 'logout' }).then(function () { serverAuthed = false; DB = {}; render(); }); } else { sessionStorage.removeItem(SESSION_KEY); render(); } } })));
     var main = h('main', {},
-      tabs, catBar,
+      themeBox(S), tabs, catBar,
       h('div', { class: 'bar' },
         h('h2', { text: cat.ar + ' — ' + vis + ' منتج' }),
         h('button', { text: '+ منتج جديد', onclick: function () { openEditor(cat, null); } })),

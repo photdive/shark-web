@@ -20,6 +20,7 @@ const SEL={'63':'63','65':'63','76':'63','269':'63','72':'111','74':'111','257':
 const HOME=[107,255,265,63,70,109,111,261,278];
 /* The two product cards in the winter section: S.winter = ['cat/key', 'cat/key'], '' = no card. */
 const WINTER=['cookers/o107','washers/o244'];
+const SUMMER=['acs/o111','fans/o261'];   /* same two cards while the summer theme is on (S.summer) */
 function isPicked(it,catKey){return typeof it.o.sel==='boolean'?it.o.sel:(!it.added&&catKey!=='home'&&HOME.indexOf(it.id)>=0);}
 /* Categories after the owner's changes. S.cat = {a:[{k,ar,en}] added, h:[keys] removed built-ins, n:{key:{ar,en}} renamed, o:[keys] order}. */
 function effective(S){
@@ -44,5 +45,5 @@ function itemLabel(it,lang){
   return lang==='en'?(T[it.ar]||it.ar):it.ar;
 }
 const GEN='<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label=""><rect x="20" y="30" width="80" height="64" rx="10" fill="none" stroke="#9AA0B4" stroke-width="5"/><path d="M20 52h80" stroke="#9AA0B4" stroke-width="5"/><circle cx="60" cy="74" r="8" fill="#9AA0B4"/></svg>';
-window.SHARK={T:T,U:U,CATS:CATS,SEL:SEL,effective:effective,catName:catName,itemsOf:itemsOf,itemLabel:itemLabel,isPicked:isPicked,WINTER:WINTER,GEN:GEN};
+window.SHARK={T:T,U:U,CATS:CATS,SEL:SEL,effective:effective,catName:catName,itemsOf:itemsOf,itemLabel:itemLabel,isPicked:isPicked,WINTER:WINTER,SUMMER:SUMMER,GEN:GEN};
 })();

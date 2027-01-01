@@ -65,3 +65,4 @@ label.check input { width: 20px; height: 20px; flex: none; accent-color: #323290
 .slhead h2 { margin: 0; }
 .slides .hint { margin: 0; font-size: 14px; color: #6B7280; }
 .slthumb { width: 120px; height: 64px; object-fit: contain; background: #323290; border-radius: 10px; }
+.theme { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
