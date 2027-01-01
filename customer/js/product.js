@@ -23,7 +23,7 @@ function el(tag,css,txt){const e=document.createElement(tag);if(css)e.style.cssT
 function build(){
   const L=UI[lang],box=g('pMain');box.innerHTML='';
   const f=find(),it=f.item;
-  const back=el('a','font-weight:600;color:#323290;align-self:flex-start',L.back);back.href='shark-category.html#'+f.cat.k;box.appendChild(back);
+  const back=el('a','font-weight:600;color:#323290;align-self:flex-start',L.back);back.href='shark-category.html#'+f.cat.k;back.className='back';box.appendChild(back);
   if(!it||it.o.hidden){box.appendChild(el('p','font-size:20px',L.none));document.title='SHARK';return;}
   const o=it.o,name=nameOf(it);document.title='SHARK — '+name;
   const wrap=el('div','display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start');wrap.className=RM?'':'pgIn';

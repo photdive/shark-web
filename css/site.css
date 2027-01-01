@@ -895,3 +895,12 @@ html.night .sl-nav > button { border-color: #2A2E63; color: #EDEBF5; }
   .sl-text { flex: 0 0 auto; align-items: center; text-align: center; gap: 8px; padding: 0; }
   .sl-pic { flex: 1 1 0; width: 100%; min-height: 0; }
 }
+
+/* cards built by script lose their inline colour as written, so set it by class */
+html.night a.card {
+  color: #EDEBF5!important;
+}
+
+html.night a.back {
+  color: #A9ABF7!important;
+}
