@@ -211,6 +211,8 @@
     var sAr = h('textarea', { rows: 5, placeholder: 'سطر لكل مواصفة\nالقدرة: 1200 واط' }), sEn = h('textarea', { rows: 5, dir: 'ltr', placeholder: 'One per line\nPower: 1200 W' });
     sAr.value = val(o.specs, 'ar'); sEn.value = val(o.specs, 'en');
     var link = h('input', { dir: 'ltr', value: o.href || '', placeholder: 'https://…' });
+    var pick = h('input', { type: 'checkbox' });
+    pick.checked = !isNew && SH.isPicked(it, cat.k);
     var err = h('div', { class: 'err' });
     var mainBox = h('div', { class: 'pics' }), extraBox = h('div', { class: 'pics' });
     function pic(src, onDel) {
@@ -233,6 +235,7 @@
       else { var m = S.i[cat.k] = S.i[cat.k] || {}; r = m[it.id] = m[it.id] || {}; }
       r.name = { ar: nAr.value.trim() || nEn.value.trim(), en: nEn.value.trim() || nAr.value.trim() };
       r.price = price.value.trim();
+      r.sel = pick.checked;
       r.desc = { ar: dAr.value.trim(), en: dEn.value.trim() };
       r.specs = { ar: sAr.value.trim(), en: sEn.value.trim() };
       if (main) r.img = main; else delete r.img;
@@ -244,6 +247,7 @@
       h('h2', { text: (isNew ? 'منتج جديد' : 'تعديل المنتج') + ' — ' + catOf(cat.k).ar }),
       h('div', { class: 'two' }, h('label', {}, 'الاسم (عربي)', nAr), h('label', {}, 'الاسم (English)', nEn)),
       h('label', {}, 'السعر', price),
+      h('label', { class: 'check' }, pick, 'أعرضه بقسم «مختارة. بعناية.» بالصفحة الرئيسية'),
       h('div', { class: 'two' }, h('label', {}, 'الوصف (عربي)', dAr), h('label', {}, 'Description (English)', dEn)),
       h('div', { class: 'two' }, h('label', {}, 'المواصفات (عربي)', sAr), h('label', {}, 'Specifications (English)', sEn)),
       h('label', {}, 'الصورة الرئيسية', mainBox),
@@ -272,6 +276,14 @@
   function restoreItem(cat, it) {
     var S = load(), m = S.i[cat.k] = S.i[cat.k] || {}; (m[it.id] = m[it.id] || {}).hidden = false;
     if (save(S)) { toast('تم الاسترجاع'); render(); }
+  }
+  function togglePick(cat, it) {
+    var S = load(), on = !SH.isPicked(it, cat.k), r;
+    if (it.added) r = (S.a[cat.k] || []).filter(function (x) { return 'a' + x.n === it.key; })[0];
+    else { var m = S.i[cat.k] = S.i[cat.k] || {}; r = m[it.id] = m[it.id] || {}; }
+    if (!r) return;
+    r.sel = on;
+    if (save(S)) { toast(on ? 'انضاف للمختارة' : 'انشال من المختارة'); render(); }
   }
   /* ---------- categories ---------- */
   function catState(S) { var c = S.cat = S.cat || {}; c.a = c.a || []; c.h = c.h || []; c.n = c.n || {}; return c; }
@@ -400,9 +412,10 @@
       var o = it.o, off = !!o.hidden;
       var th = h('div', { class: 'thumb' });
       if (o.img) th.appendChild(h('img', { src: imgSrc(o.img), alt: '' })); else th.innerHTML = it.art || '';
-      var tags = h('span', {}, it.added ? h('span', { class: 'tag', text: 'مضاف' }) : null, off ? h('span', { class: 'tag', text: 'مخفي' }) : null);
+      var tags = h('span', {}, it.added ? h('span', { class: 'tag', text: 'مضاف' }) : null, off ? h('span', { class: 'tag', text: 'مخفي' }) : null, !off && SH.isPicked(it, cat.k) ? h('span', { class: 'tag pick', text: '★ مختارة' }) : null);
       var acts = h('div', { class: 'acts' },
         h('button', { class: 'sm', text: 'تعديل', onclick: function () { openEditor(cat, it); } }),
+        off ? null : h('button', { class: 'ghost sm', text: SH.isPicked(it, cat.k) ? '★ شيله من المختارة' : '☆ ضيفه للمختارة', onclick: function () { togglePick(cat, it); } }),
         off ? h('button', { class: 'ghost sm', text: 'استرجاع', onclick: function () { restoreItem(cat, it); } })
             : h('button', { class: 'ghost sm', text: 'حذف', onclick: function () { removeItem(cat, it); } }));
       rows.appendChild(h('div', { class: 'item' + (off ? ' off' : '') }, th,

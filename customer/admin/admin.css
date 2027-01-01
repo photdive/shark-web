@@ -52,3 +52,6 @@ main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 80px; display: flex
 .pic img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid #D6D3CB; display: block; }
 .pic button { position: absolute; top: -6px; inset-inline-end: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: #DC5A34; color: #fff; line-height: 22px; }
 .mrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+label.check { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; }
+label.check input { width: 20px; height: 20px; flex: none; accent-color: #323290; }
+.tag.pick { background: #FCE8DF; color: #A23E18; }

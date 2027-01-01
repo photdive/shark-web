@@ -849,3 +849,8 @@ html.editing [data-eid][contenteditable]:focus {
   background: rgba(242,139,99,.14);
   border-radius: 4px;
 }
+
+/* home card whose product is not in «مختارة» */
+#products a.card.unpicked {
+  display: none!important;
+}
