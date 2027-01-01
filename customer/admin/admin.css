@@ -55,3 +55,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 80px; display: flex
 label.check { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; }
 label.check input { width: 20px; height: 20px; flex: none; accent-color: #323290; }
 .tag.pick { background: #FCE8DF; color: #A23E18; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cmp .opt { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 8px; background: #F2F0EA; color: #14163A; border: 3px solid transparent; border-radius: 16px; }
+.cmp .opt.on { border-color: #323290; }
+.cmp .opt img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 10px; }
+.ov.busy { z-index: 60; }

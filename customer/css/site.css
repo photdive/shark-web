@@ -854,3 +854,9 @@ html.editing [data-eid][contenteditable]:focus {
 #products a.card.unpicked {
   display: none!important;
 }
+
+/* a product photo sits on white, so its whole tile is white */
+html div[style]:has(> img[role="presentation"]),
+html div[style]:has(> .ph > img[role="presentation"]) {
+  background: #fff!important;
+}

@@ -168,32 +168,86 @@
     if (v.indexOf('data/img/') !== 0) return v;
     return (mode !== 'server' && SharkGH.imageUrl(v)) || '../' + v;
   }
+  /* "remove background" is on unless the owner switched it off on this device */
+  function bgOn() { try { return localStorage.getItem('sharkBg') !== '0'; } catch (e) { return true; } }
+  function bgCheck() {
+    if (!(window.SharkBG && SharkBG.available())) return null;
+    var c = h('input', { type: 'checkbox' });
+    c.checked = bgOn();
+    c.addEventListener('change', function () { try { localStorage.setItem('sharkBg', c.checked ? '1' : '0'); } catch (e) {} });
+    return h('label', { class: 'check' }, c, 'شيل خلفية الصور وخليها بيضا بنفس القياس');
+  }
+  function plain(im) {
+    var m = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * m); c.height = Math.round(im.height * m);
+    var g = c.getContext('2d');
+    g.drawImage(im, 0, 0, c.width, c.height);
+    var url = c.toDataURL('image/webp', .82);
+    if (url.indexOf('data:image/webp') !== 0) {          // Safari cannot write WebP: use JPEG on white
+      g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      url = c.toDataURL('image/jpeg', .82);
+    }
+    return url;
+  }
+  function decode(file) {
+    return new Promise(function (yes, no) {
+      var fr = new FileReader();
+      fr.onerror = no;
+      fr.onload = function () { var im = new Image(); im.onload = function () { yes(im); }; im.onerror = no; im.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+  /* shows what came out next to what went in, so a bad cut never reaches the site unseen */
+  function reviewBg(items, done) {
+    var rows = items.map(function (x) {
+      function option(src, text, cleaned) {
+        var b = h('button', { type: 'button', class: 'opt' }, h('img', { src: src, alt: '' }), h('span', { text: text }));
+        b.addEventListener('click', function () { x.useClean = cleaned; mark(); });
+        return b;
+      }
+      var a = option(x.clean, 'خلفية بيضا', true), b = option(x.orig, 'الأصلية', false);
+      function mark() { a.classList.toggle('on', x.useClean); b.classList.toggle('on', !x.useClean); }
+      mark();
+      return h('div', { class: 'cmp' }, a, b);
+    });
+    function finish(keep) { ov.remove(); done(keep ? items.map(function (x) { return x.useClean ? x.clean : x.orig; }) : []); }
+    var modal = h('div', { class: 'modal' }, h('h2', { text: 'شوف النتيجة واختار' }));
+    rows.forEach(function (r) { modal.appendChild(r); });
+    modal.appendChild(h('div', { class: 'mrow' },
+      h('button', { type: 'button', class: 'ghost', text: 'إلغاء', onclick: function () { finish(false); } }),
+      h('button', { type: 'button', text: 'استعمل المختار', onclick: function () { finish(true); } })));
+    var ov = h('div', { class: 'ov' }, modal);
+    document.body.appendChild(ov);
+  }
+  function prepare(files, cb) {
+    var remove = bgOn() && window.SharkBG && SharkBG.available();
+    var busy = null, items = [], failed = 0;
+    if (remove) {
+      busy = h('div', { class: 'ov busy' }, h('div', { class: 'modal' }, h('h2', { text: 'جاري تجهيز الصور' }), h('p', { text: 'لحظات…' })));
+      document.body.appendChild(busy);
+    }
+    function say(i) { return function (msg) { busy.querySelector('p').textContent = msg + (files.length > 1 ? ' (' + (i + 1) + '/' + files.length + ')' : ''); }; }
+    files.reduce(function (p, file, i) {
+      return p.then(function () { return decode(file); }).then(function (im) {
+        var item = { orig: plain(im), useClean: true };
+        items.push(item);
+        if (!remove) return;
+        return SharkBG.clean(im, say(i)).then(function (u) { item.clean = u; }, function () { failed++; });
+      });
+    }, Promise.resolve()).then(function () {
+      if (busy) busy.remove();
+      if (failed) alert('ما كدرت أشيل الخلفية من ' + failed + ' صورة، فراح تنحفظ مثل ما هي. تأكد من الإنترنت وجرّب مرة ثانية.');
+      var ready = items.filter(function (x) { return x.clean; });
+      if (!ready.length) { cb(items.map(function (x) { return x.orig; })); return; }
+      var rest = items.filter(function (x) { return !x.clean; }).map(function (x) { return x.orig; });
+      reviewBg(ready, function (chosen) { if (chosen.length) cb(chosen.concat(rest)); });
+    }, function () { if (busy) busy.remove(); alert('ما كدرت أقرا الصورة. جرّب صورة JPG أو PNG.'); });
+  }
   function readImages(multi, cb) {
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = !!multi;
     f.onchange = function () {
       var files = [].slice.call(f.files || []); if (!files.length) return;
-      var out = [], left = files.length;
-      files.forEach(function (file, i) {
-        var fr = new FileReader();
-        fr.onload = function () {
-          var im = new Image();
-          im.onload = function () {
-            var m = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-            c.width = Math.round(im.width * m); c.height = Math.round(im.height * m);
-            var g = c.getContext('2d');
-            g.drawImage(im, 0, 0, c.width, c.height);
-            var url = c.toDataURL('image/webp', .82);
-            if (url.indexOf('data:image/webp') !== 0) {          // Safari cannot write WebP: use JPEG on white
-              g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-              url = c.toDataURL('image/jpeg', .82);
-            }
-            out[i] = url;
-            if (--left === 0) storeImages(out, cb);
-          };
-          im.src = fr.result;
-        };
-        fr.readAsDataURL(file);
-      });
+      prepare(files, function (list) { storeImages(list, cb); });
     };
     f.click();
   }
@@ -250,6 +304,7 @@
       h('label', { class: 'check' }, pick, 'أعرضه بقسم «مختارة. بعناية.» بالصفحة الرئيسية'),
       h('div', { class: 'two' }, h('label', {}, 'الوصف (عربي)', dAr), h('label', {}, 'Description (English)', dEn)),
       h('div', { class: 'two' }, h('label', {}, 'المواصفات (عربي)', sAr), h('label', {}, 'Specifications (English)', sEn)),
+      bgCheck(),
       h('label', {}, 'الصورة الرئيسية', mainBox),
       h('label', {}, 'صور إضافية', extraBox),
       h('label', {}, 'رابط خارجي (اختياري — يفتحه الزبون بدل صفحة المنتج)', link),
