@@ -851,7 +851,8 @@ html.editing [data-eid][contenteditable]:focus {
 }
 
 /* home card whose product is not in «مختارة» */
-#products a.card.unpicked {
+#products a.card.unpicked,
+#rCopy a.unpicked {
   display: none!important;
 }
 

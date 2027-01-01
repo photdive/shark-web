@@ -340,6 +340,37 @@
     r.sel = on;
     if (save(S)) { toast(on ? 'انضاف للمختارة' : 'انشال من المختارة'); render(); }
   }
+  /* ---------- winter section cards ---------- */
+  function winterBox(S) {
+    var chosen = S.winter || [];
+    function select(i) {
+      var ref = typeof chosen[i] === 'string' ? chosen[i] : SH.WINTER[i], found = ref === '';
+      var sel = h('select', {}, h('option', { value: '', text: '— بدون بطاقة —' }));
+      SH.effective(S).forEach(function (c) {
+        var list = itemsOf(S, c).filter(function (it) { return !it.o.hidden && (c.k !== 'home' || it.added); });
+        if (!list.length) return;
+        var group = h('optgroup', { label: c.ar });
+        list.forEach(function (it) {
+          var v = c.k + '/' + it.key, o = h('option', { value: v, text: nameOf(it, 'ar') });
+          if (v === ref) { o.selected = true; found = true; }
+          group.appendChild(o);
+        });
+        sel.appendChild(group);
+      });
+      if (!found) sel.value = '';
+      sel.addEventListener('change', function () {
+        var now = load(), w = now.winter = now.winter || [];
+        for (var k = 0; k < SH.WINTER.length; k++) if (typeof w[k] !== 'string') w[k] = SH.WINTER[k];
+        w[i] = sel.value;
+        if (save(now)) { toast('تم تغيير البطاقة'); render(); }
+      });
+      return h('label', {}, i === 0 ? 'البطاقة الأولى (اليمين)' : 'البطاقة الثانية', sel,
+        found ? null : h('small', { class: 'err', text: 'المنتج القديم محذوف، فالبطاقة ما تطلع. اختار غيره.' }));
+    }
+    return h('div', { class: 'slides' }, h('div', { class: 'slhead' }, h('h2', { text: 'بطاقات قسم الشتاء' })),
+      h('p', { class: 'hint', text: 'المنتجين اللي يطلعون تحت «شتاء بغداد. احنا جاهزين.» بالصفحة الرئيسية.' }),
+      h('div', { class: 'two' }, select(0), select(1)));
+  }
   /* ---------- home page slider ---------- */
   function addSlides() {
     readImages(true, function (paths) {
@@ -548,6 +579,7 @@
         h('button', { text: '+ منتج جديد', onclick: function () { openEditor(cat, null); } })),
       rows,
       sliderBox(S),
+      winterBox(S),
       h('div', { class: 'note' }, mode === 'server' ? 'كل تعديل ينحفظ مباشرة على السيرفر ويظهر للزبائن فوراً. ما تحتاج ترفع أي ملف.' : SharkGH.connected() ? 'النشر المباشر شغّال: كل تعديل يترفع تلقائياً ويظهر للزبائن خلال دقيقة أو دقيقتين.' : 'التعديلات تنحفظ بهذا المتصفح. حتى يشوفها الزبائن اضغط «نشر للزبائن»، يتنزل ملف site-data.js، وتحطه مكان القديم داخل مجلد data بالموقع وترفعه.'),
       h('div', { class: 'mrow', style: 'justify-content:flex-start' },
         mode === 'server' || SharkGH.connected() ? null : h('button', { class: 'warn', text: 'نشر للزبائن', onclick: publish }),
