@@ -663,7 +663,7 @@ html.night img[alt] {
 }
 
 html.night .snow {
-  filter: brightness(3);
+  background-image: radial-gradient(3px 3px at 20px 30px,#9696FF 50%,transparent 52%),radial-gradient(2px 2px at 90px 80px,#3C42AE 50%,transparent 52%),radial-gradient(4px 4px at 160px 20px,#9696FF 50%,transparent 52%),radial-gradient(2px 2px at 60px 140px,#3C42AE 50%,transparent 52%),radial-gradient(3px 3px at 130px 120px,#9696FF 50%,transparent 52%);
 }
 
 .stars, .moon {
@@ -681,7 +681,7 @@ html.night .stars, html.night .moon {
   z-index: 0;
   background-image: radial-gradient(1.5px 1.5px at 40px 60px,#fff 50%,transparent 55%),radial-gradient(1px 1px at 130px 30px,#EDEBF5 50%,transparent 55%),radial-gradient(2px 2px at 220px 110px,#fff 50%,transparent 55%),radial-gradient(1px 1px at 90px 170px,#EDEBF5 50%,transparent 55%),radial-gradient(1.5px 1.5px at 270px 210px,#fff 50%,transparent 55%),radial-gradient(1px 1px at 180px 260px,#EDEBF5 50%,transparent 55%);
   background-size: 320px 300px;
-  animation: twinkle 4s ease-in-out infinite alternate;
+  opacity: .8;
 }
 
 .stars::after {
@@ -691,16 +691,6 @@ html.night .stars, html.night .moon {
   background-image: inherit;
   background-size: 210px 190px;
   background-position: 70px 40px;
-  animation: twinkle 5.5s ease-in-out -2s infinite alternate;
-}
-
-@keyframes twinkle {
-  0% {
-    opacity: .25;
-  }
-  100% {
-    opacity: .95;
-  }
 }
 
 .moon {
