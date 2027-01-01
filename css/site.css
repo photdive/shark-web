@@ -860,3 +860,37 @@ html div[style]:has(> img[role="presentation"]),
 html div[style]:has(> .ph > img[role="presentation"]) {
   background: #fff!important;
 }
+
+/* ---------- home slider: same look as the blue contact card ---------- */
+.slider { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; min-width: 0; }
+.sl-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 32px; background: #323290; box-shadow: 0 30px 60px -36px rgba(50,50,144,.75); }
+.sl-track::-webkit-scrollbar { display: none; }
+a.sl, div.sl { flex: 0 0 100%; min-width: 0; height: 320px; box-sizing: border-box; scroll-snap-align: start; display: flex; align-items: center; gap: 24px; padding: 28px 28px 28px 28px; color: #fff!important; }
+.sl-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-inline-start: 20px; }
+.sl-text strong { font-family: 'Readex Pro', sans-serif; font-size: clamp(22px, 3.6vw, 46px); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.sl-tag { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.45); }
+.sl-btn { font-weight: 600; font-size: 17px; padding: 13px 26px; border-radius: 999px; background: #fff; color: #14163A; }
+.sl-pic { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.sl-pic img { width: 100%; height: 100%; object-fit: contain; border-radius: 22px; }
+.sl.prod .sl-pic { background: #fff; border-radius: 22px; padding: 10px; box-sizing: border-box; }
+.sl.full { padding: 0; }
+.sl.full .sl-pic { flex-basis: 100%; }
+.sl.full .sl-pic { position: relative; overflow: hidden; }
+.sl.full .sl-pic img { position: relative; border-radius: 0; }
+.sl.full .sl-pic img.sl-back { position: absolute; inset: 0; object-fit: cover; filter: blur(28px) brightness(.85); transform: scale(1.15); }
+html.night .sl.full .sl-pic img.sl-back { filter: blur(28px) brightness(.7); }
+.sl-nav { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.sl-nav > button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #D6D3CB; background: transparent; color: inherit; font-size: 18px; cursor: pointer; }
+.sl-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sl-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: #C9C6BD; cursor: pointer; transition: width .25s; }
+.sl-dots button.on { width: 26px; background: #DC5A34; }
+html.night .sl-track { background: linear-gradient(135deg,#3A3AA8 0%,#24246B 100%); }
+html.night .sl-nav > button { border-color: #2A2E63; color: #EDEBF5; }
+@media (max-width: 700px) {
+  a.sl, div.sl { flex-direction: column-reverse; height: 380px; padding: 16px; gap: 14px; border-radius: 0; }
+  div.sl.full, a.sl.full { padding: 0; height: 240px; }
+  a.sl.full, div.sl.full { flex-direction: column; }
+  .sl-track { border-radius: 24px; }
+  .sl-text { flex: 0 0 auto; align-items: center; text-align: center; gap: 8px; padding: 0; }
+  .sl-pic { flex: 1 1 0; width: 100%; min-height: 0; }
+}

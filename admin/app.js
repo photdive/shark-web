@@ -177,8 +177,8 @@
     c.addEventListener('change', function () { try { localStorage.setItem('sharkBg', c.checked ? '1' : '0'); } catch (e) {} });
     return h('label', { class: 'check' }, c, 'شيل خلفية الصور وخليها بيضا بنفس القياس');
   }
-  function plain(im) {
-    var m = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+  function plain(im, max) {
+    var m = Math.min(1, (max || 800) / Math.max(im.width, im.height)), c = document.createElement('canvas');
     c.width = Math.round(im.width * m); c.height = Math.round(im.height * m);
     var g = c.getContext('2d');
     g.drawImage(im, 0, 0, c.width, c.height);
@@ -219,8 +219,8 @@
     var ov = h('div', { class: 'ov' }, modal);
     document.body.appendChild(ov);
   }
-  function prepare(files, cb) {
-    var remove = bgOn() && window.SharkBG && SharkBG.available();
+  function prepare(files, cb, banner) {
+    var remove = !banner && bgOn() && window.SharkBG && SharkBG.available();
     var busy = null, items = [], failed = 0;
     if (remove) {
       busy = h('div', { class: 'ov busy' }, h('div', { class: 'modal' }, h('h2', { text: 'جاري تجهيز الصور' }), h('p', { text: 'لحظات…' })));
@@ -229,7 +229,7 @@
     function say(i) { return function (msg) { busy.querySelector('p').textContent = msg + (files.length > 1 ? ' (' + (i + 1) + '/' + files.length + ')' : ''); }; }
     files.reduce(function (p, file, i) {
       return p.then(function () { return decode(file); }).then(function (im) {
-        var item = { orig: plain(im), useClean: true };
+        var item = { orig: plain(im, banner ? 1600 : 800), useClean: true };
         items.push(item);
         if (!remove) return;
         return SharkBG.clean(im, say(i)).then(function (u) { item.clean = u; }, function () { failed++; });
@@ -243,11 +243,11 @@
       reviewBg(ready, function (chosen) { if (chosen.length) cb(chosen.concat(rest)); });
     }, function () { if (busy) busy.remove(); alert('ما كدرت أقرا الصورة. جرّب صورة JPG أو PNG.'); });
   }
-  function readImages(multi, cb) {
+  function readImages(multi, cb, banner) {
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = !!multi;
     f.onchange = function () {
       var files = [].slice.call(f.files || []); if (!files.length) return;
-      prepare(files, function (list) { storeImages(list, cb); });
+      prepare(files, function (list) { storeImages(list, cb); }, banner);
     };
     f.click();
   }
@@ -339,6 +339,63 @@
     if (!r) return;
     r.sel = on;
     if (save(S)) { toast(on ? 'انضاف للمختارة' : 'انشال من المختارة'); render(); }
+  }
+  /* ---------- home page slider ---------- */
+  function addSlides() {
+    readImages(true, function (paths) {
+      var S = load(), list = S.slides = S.slides || [], now = Date.now();
+      paths.forEach(function (p, i) { list.push({ n: now + i, img: p }); });
+      if (save(S)) { toast('انضافت للسلايدر'); render(); }
+    }, true);
+  }
+  function editSlide(i) {
+    var s = load().slides[i], t = s.title || {};
+    var ar = h('input', { value: t.ar || '' }), en = h('input', { dir: 'ltr', value: t.en || '' });
+    var link = h('input', { dir: 'ltr', value: s.href || '', placeholder: 'https://…' });
+    function close() { ov.remove(); }
+    function onSave() {
+      var S = load(), r = S.slides.filter(function (x) { return x.n === s.n; })[0];
+      if (r) {
+        r.title = { ar: ar.value.trim(), en: en.value.trim() };
+        var l = link.value.trim(); if (l) r.href = l; else delete r.href;
+        if (!save(S)) return;
+      }
+      close(); toast('تم الحفظ'); render();
+    }
+    var ov = h('div', { class: 'ov' }, h('div', { class: 'modal' },
+      h('h2', { text: 'صورة السلايدر' }),
+      h('div', { class: 'two' }, h('label', {}, 'العنوان (عربي، اختياري)', ar), h('label', {}, 'Title (English)', en)),
+      h('label', {}, 'رابط (اختياري — ينفتح لمن الزبون يضغط الصورة)', link),
+      h('div', { class: 'mrow' }, h('button', { type: 'button', class: 'ghost', text: 'إلغاء', onclick: close }), h('button', { type: 'button', text: 'حفظ', onclick: onSave }))));
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+  }
+  function moveSlide(i, dir) {
+    var S = load(), L = S.slides, j = i + dir;
+    if (j < 0 || j >= L.length) return;
+    var x = L[i]; L[i] = L[j]; L[j] = x;
+    if (save(S)) render();
+  }
+  function removeSlide(i) {
+    if (!confirm('حذف هذي الصورة من السلايدر؟')) return;
+    var S = load(); S.slides.splice(i, 1);
+    if (save(S)) { toast('تمت الإزالة'); render(); }
+  }
+  function sliderBox(S) {
+    var list = S.slides || [];
+    var box = h('div', { class: 'slides' },
+      h('div', { class: 'slhead' }, h('h2', { text: 'سلايدر الواجهة' }), h('button', { class: 'sm', text: '+ أضف صور', onclick: addSlides })));
+    if (!list.length) box.appendChild(h('p', { class: 'hint', text: 'ما مضافة صور، فالسلايدر يعرض منتجات «مختارة» اللي بيها صور. أفضل صورة تكون عريضة، مثلاً 1600×400.' }));
+    list.forEach(function (s, i) {
+      box.appendChild(h('div', { class: 'item' }, h('img', { class: 'slthumb', src: imgSrc(s.img), alt: '' }),
+        h('div', { class: 'info' }, h('b', { text: (s.title && (s.title.ar || s.title.en)) || 'بدون عنوان' }), h('small', { text: s.href || '' })),
+        h('div', { class: 'acts' },
+          h('button', { class: 'sm', text: 'تعديل', onclick: function () { editSlide(i); } }),
+          h('button', { class: 'ghost sm', text: 'قدّم', onclick: function () { moveSlide(i, -1); } }),
+          h('button', { class: 'ghost sm', text: 'أخّر', onclick: function () { moveSlide(i, 1); } }),
+          h('button', { class: 'ghost sm', text: 'حذف', onclick: function () { removeSlide(i); } }))));
+    });
+    return box;
   }
   /* ---------- categories ---------- */
   function catState(S) { var c = S.cat = S.cat || {}; c.a = c.a || []; c.h = c.h || []; c.n = c.n || {}; return c; }
@@ -490,6 +547,7 @@
         h('h2', { text: cat.ar + ' — ' + vis + ' منتج' }),
         h('button', { text: '+ منتج جديد', onclick: function () { openEditor(cat, null); } })),
       rows,
+      sliderBox(S),
       h('div', { class: 'note' }, mode === 'server' ? 'كل تعديل ينحفظ مباشرة على السيرفر ويظهر للزبائن فوراً. ما تحتاج ترفع أي ملف.' : SharkGH.connected() ? 'النشر المباشر شغّال: كل تعديل يترفع تلقائياً ويظهر للزبائن خلال دقيقة أو دقيقتين.' : 'التعديلات تنحفظ بهذا المتصفح. حتى يشوفها الزبائن اضغط «نشر للزبائن»، يتنزل ملف site-data.js، وتحطه مكان القديم داخل مجلد data بالموقع وترفعه.'),
       h('div', { class: 'mrow', style: 'justify-content:flex-start' },
         mode === 'server' || SharkGH.connected() ? null : h('button', { class: 'warn', text: 'نشر للزبائن', onclick: publish }),

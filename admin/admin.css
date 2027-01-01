@@ -60,3 +60,8 @@ label.check input { width: 20px; height: 20px; flex: none; accent-color: #323290
 .cmp .opt.on { border-color: #323290; }
 .cmp .opt img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 10px; }
 .ov.busy { z-index: 60; }
+.slides { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.slhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.slhead h2 { margin: 0; }
+.slides .hint { margin: 0; font-size: 14px; color: #6B7280; }
+.slthumb { width: 120px; height: 64px; object-fit: contain; background: #323290; border-radius: 10px; }
